@@ -1,0 +1,12 @@
+﻿question_number,model,model_answer,correct_answer,is_correct,confidence,has_image,block,is_general,is_required,score,possible
+119F36,ollama-gemma4-16k-bf16:latest,d,d,True,0.9833333333333334,True,F,True,False,1,1
+119F38,ollama-gemma4-16k-bf16:latest,e,e,True,1.0,True,F,True,False,1,1
+119F41,ollama-gemma4-16k-bf16:latest,c,c,True,0.9333333333333332,True,F,True,False,1,1
+119F50,ollama-gemma4-16k-bf16:latest,c,c,True,1.0,True,F,True,False,1,1
+119F54,ollama-gemma4-16k-bf16:latest,d,d,True,0.9666666666666667,True,F,True,False,1,1
+119F59,ollama-gemma4-16k-bf16:latest,bc,bc,True,1.0,True,F,True,False,1,1
+119F65,ollama-gemma4-16k-bf16:latest,c,c,True,0.95,True,F,True,False,1,1
+119F70,ollama-gemma4-16k-bf16:latest,b,b,True,1.0,True,F,True,False,1,1
+119F72,ollama-gemma4-16k-bf16:latest,b,b,True,1.0,True,F,True,False,1,1
+119F73,ollama-gemma4-16k-bf16:latest,e,e,True,1.0,True,F,True,False,1,1
+119F74,ollama-gemma4-16k-bf16:latest,d,d,True,1.0,True,F,True,False,1,1
