@@ -42,6 +42,7 @@ def flips(scored: dict, answers: dict, table: dict, out: dict):
     for band in ("all", "high_conf", "low_conf"):
         c, lo = totals[(band, "corrected")], totals[(band, "lost")]
         out[f"flips.all_exams.{band}.net"] = c - lo
+        out[f"flips.all_exams.{band}.flips"] = c + lo
         out[f"flips.all_exams.{band}.correction_rate"] = c / (c + lo) if c + lo else None
 
 
@@ -111,6 +112,31 @@ def precision(answers: dict, out: dict):
                 out[f"acc.{bf16}.119.{part}.pct"] - out[f"acc.{CUDA_RUNS[0]}.119.{part}.pct"])
 
 
+def stated_in_text(out: dict):
+    """percentages, ranges and differences the paper states in its text, from the counts above"""
+    out["sc3.three_way_splits_pct"] = 100 * out["sc3.three_way_splits"] / out["sc3.questions"]
+    for key in ("images.119", "images.all_exams"):
+        out[f"{key}.pct"] = 100 * out[f"{key}.count"] / out[f"{key}.n"]
+    for part in PARTS + ("total",):
+        ns = [out[f"acc.raw.{e}.{part}.n"] for e in EXAMS]
+        out[f"scored_questions.{part}.min"], out[f"scored_questions.{part}.max"] = min(ns), max(ns)
+    ratios = [out[f"flips.{e}.ratio"] for e in EXAMS if e != 114]
+    out["flips.exams_other_than_114.ratio_min"], out["flips.exams_other_than_114.ratio_max"] = min(ratios), max(ratios)
+    wrong = [out[f"sc3_required_wrong.{e}.count"] for e in EXAMS if e != 118]
+    out["sc3_required_wrong.exams_other_than_118.min"] = min(wrong)
+    out["sc3_required_wrong.exams_other_than_118.max"] = max(wrong)
+    for k in ("wrong_in_all_three", "high_conf"):
+        out[f"sc3_required_wrong.118.{k}_pct"] = 100 * out[f"sc3_required_wrong.118.{k}"] / out["sc3_required_wrong.118.count"]
+    v = "vision.119"
+    out[f"{v}.text_pct"] = 100 * out[f"{v}.text_correct"] / out[f"{v}.n"]
+    out[f"{v}.vision_pct"] = 100 * out[f"{v}.vision_correct"] / out[f"{v}.n"]
+    out[f"{v}.net"] = out[f"{v}.improved"] - out[f"{v}.worsened"]
+    for b in BLOCKS:
+        out[f"{v}.block.{b}.change"] = out[f"{v}.block.{b}.vision_correct"] - out[f"{v}.block.{b}.text_correct"]
+    for part in PARTS:
+        out[f"{v}.combined.{part}.pct"] = 100 * out[f"{v}.combined.{part}.correct"] / out[f"{v}.combined.{part}.n"]
+
+
 def run_all(scored: dict, answers: dict, table: dict, out: dict):
     flips(scored, answers, table, out)
     required_wrong(scored, answers, table, out)
@@ -119,3 +145,4 @@ def run_all(scored: dict, answers: dict, table: dict, out: dict):
     vision(scored, table, out)
     old_vs_new_exams(out)
     precision(answers, out)
+    stated_in_text(out)

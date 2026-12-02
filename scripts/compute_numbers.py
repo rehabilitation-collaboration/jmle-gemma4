@@ -28,6 +28,7 @@ STUDY_GENERAL_PCT = (70, 65)  # the paper used 70; the study plan said 65 (discl
 CORRECT_ONLY_PASS_RATIO = Fraction(4, 5)  # MHLW 112th/116th: 80% of the reduced required maximum
 MCNEMAR_PAIRS = (("raw", "v3"), ("v3", "sc3"), ("raw", "sc3"), ("raw", "v3_quant_test"), ("v3_quant_test", "sc3"))
 WILSON_Z = 1.96
+ALPHA = 0.05
 
 
 def exams_of(name: str) -> tuple:
@@ -91,12 +92,22 @@ def study_criterion(out: dict):
                 req, gen = f"acc.{name}.{exam}.required", f"acc.{name}.{exam}.general"
                 ok = (out[f"{req}.correct"] * 100 >= STUDY_REQUIRED_PCT * out[f"{req}.n"]
                       and out[f"{gen}.correct"] * 100 >= general_pct * out[f"{gen}.n"])
-                out[f"study_criterion.general{general_pct}.{name}.{exam}.met"] = ok
+                key = f"study_criterion.general{general_pct}.{name}.{exam}"
+                out[f"{key}.met"] = ok
+                out[f"{key}.required_gap_pp"] = out[f"{req}.pct"] - STUDY_REQUIRED_PCT
+                out[f"{key}.general_gap_pp"] = out[f"{gen}.pct"] - general_pct
                 met += [exam] if ok else []
             if name in MAIN_SERIES:
                 key = f"study_criterion.general{general_pct}.{name}"
                 out[f"{key}.years_met"], out[f"{key}.years"] = len(met), len(EXAMS)
+                out[f"{key}.years_not_met"] = len(EXAMS) - len(met)
+                out[f"{key}.years_met_pct"] = 100 * len(met) / len(EXAMS)
                 out[f"{key}.wilson_low_pct"], out[f"{key}.wilson_high_pct"] = wilson(len(met), len(EXAMS))
+        for before, after in (("raw", "v3"), ("v3", "sc3")):
+            key = f"study_criterion.general{general_pct}"
+            met = {s: {e for e in EXAMS if out[f"{key}.{s}.{e}.met"]} for s in (before, after)}
+            out[f"{key}.{before}_to_{after}.gained"] = len(met[after] - met[before])
+            out[f"{key}.{before}_to_{after}.lost"] = len(met[before] - met[after])
 
 
 def mcnemar(first: dict, second: dict) -> tuple:
@@ -119,6 +130,8 @@ def mcnemar_tests(scored: dict, table: dict, out: dict):
             n01, n10, chi2, p = mcnemar(of_exam(scored[a], table, exam), of_exam(scored[b], table, exam))
             key = f"mcnemar.{a}_vs_{b}.{exam}"
             out.update({f"{key}.n01": n01, f"{key}.n10": n10, f"{key}.chi2": chi2, f"{key}.p": p})
+    out["mcnemar.v3_vs_sc3.exams_below_alpha"] = sum(out[f"mcnemar.v3_vs_sc3.{e}.p"] < ALPHA for e in EXAMS)
+    out["mcnemar.bonferroni_alpha"] = ALPHA / len(EXAMS)
 
 
 def sc3_effect(out: dict):
@@ -135,6 +148,7 @@ def sc3_effect(out: dict):
         out[f"{key}.sd_population_pp"], out[f"{key}.sd_sample_pp"] = statistics.pstdev(values), statistics.stdev(values)
         out[f"{key}.years_improved"] = sum(d > 0 for d in values)
         out[f"{key}.years_not_worse"] = sum(d >= 0 for d in values)
+        out[f"{key}.years_worse"] = sum(d < 0 for d in values)
 
 
 def compute(data_dir: Path) -> dict:
