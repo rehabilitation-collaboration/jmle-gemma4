@@ -4,7 +4,7 @@ Inputs   data/scoring_table.csv, data/model_answers.csv, data/official_threshold
 Outputs  output/numbers.json             name -> value (unrounded; counts are exact)
          output/accuracy.csv             accuracy per exam x series x part (1 decimal)
          output/reference_points.csv     reference points next to the official pass marks (no pass/fail call)
-Main result: accuracy on the questions the model actually answered (KD14). Reference points apply the official
+Main result: accuracy over the scored questions, as the model received them (the dataset text, KD14). Reference points apply the official
 treatments and points; they are shown next to the official pass marks without judging whether they were met.
 Usage: python3 -I scripts/compute_numbers.py [<repo dir>]
 """
