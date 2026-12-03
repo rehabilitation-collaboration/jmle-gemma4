@@ -5,7 +5,10 @@ Reads the answer JSON files written by external/IgakuQA119/main.py and writes:
                            the three self-consistency samples (SC3 conditions), confidence, error mark.
                            No question text, choices or model reasoning is copied.
   data/answer_sources.csv  one row per answer file with its sha256, so holders of the original files
-                           can confirm that the table came from them.
+                           can confirm that the table came from them, and the model name and the first
+                           and last answer time recorded in the file.
+  data/prompt_trials.csv   the same record for the answer files of the first and second versions of the
+                           prompt, tried on the 119th examination before v3 (not used for any number).
 
 Each input file is named exactly (no glob): several similarly named runs sit in the same folders.
 The expected question set of every condition comes from the question files (number and has_image only).
@@ -29,7 +32,10 @@ SC3_CONDITIONS = {"sc3", "sc3_vision"}  # answers[0] = majority vote, answers[1.
 NON_PRIMARY_RUNS = {("v3", "quant_test")}  # second run of the 119th v3; the original paper used it
 COLUMNS = ["exam", "question_id", "condition", "run", "primary", "answer", "sample_1", "sample_2",
            "sample_3", "confidence", "error", "has_image", "source_file"]
-SOURCE_COLUMNS = ["condition", "run", "exam", "block", "source_file", "sha256"]
+SOURCE_COLUMNS = ["condition", "run", "exam", "block", "source_file", "sha256", "model", "first_answer",
+                  "last_answer"]
+PROMPT_TRIALS = [("v1", f"119{b}_e4b_v1.json") for b in "BC"] + [("v2", f"119{b}_e4b_v2.json") for b in BLOCKS]
+TRIAL_COLUMNS = ["prompt", "source_file", "sha256", "questions", "model", "first_answer", "last_answer"]
 
 
 def input_groups():
@@ -92,8 +98,8 @@ def read_group(answers_dir: Path, questions: dict, group) -> tuple:
         if not path.is_file():
             fail(f"missing answer file {rel}")
         raw = path.read_bytes()
-        sources.append({"condition": condition, "run": run, "exam": exam, "block": block,
-                        "source_file": rel, "sha256": hashlib.sha256(raw).hexdigest()})
+        sources.append({"condition": condition, "run": run, "exam": exam, "block": block, "source_file": rel,
+                        **file_record(raw)})
         for item in json.loads(raw)["results"]:
             qid = item["question_number"]
             where = f"{rel} {qid}"
@@ -107,6 +113,14 @@ def read_group(answers_dir: Path, questions: dict, group) -> tuple:
                          "has_image": item["has_image"], "source_file": rel})
     check_coverage(rows, expected_ids(questions, condition, exam), f"{condition}/{run}/{exam}")
     return rows, sources
+
+
+def file_record(raw: bytes) -> dict:
+    """sha256, the model names and the first and last answer time recorded in an answer file"""
+    answers = [a for item in json.loads(raw)["results"] for a in item["answers"]]
+    times = sorted(a["timestamp"] for a in answers if a.get("timestamp"))
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "model": "|".join(sorted({a.get("model") or "" for a in answers})),
+            "first_answer": times[0] if times else "", "last_answer": times[-1] if times else ""}
 
 
 def check_coverage(rows: list, expected: set, label: str):
@@ -146,6 +160,13 @@ def main():
         sources += group_sources
     write_csv(repo / "data/model_answers.csv", COLUMNS, rows)
     write_csv(repo / "data/answer_sources.csv", SOURCE_COLUMNS, sources)
+    trials = []
+    for prompt, rel in PROMPT_TRIALS:
+        if not (answers_dir / rel).is_file():
+            fail(f"missing answer file {rel}")
+        raw = (answers_dir / rel).read_bytes()
+        trials.append({"prompt": prompt, "source_file": rel, "questions": len(json.loads(raw)["results"]), **file_record(raw)})
+    write_csv(repo / "data/prompt_trials.csv", TRIAL_COLUMNS, trials)
     print(f"OK: {len(rows)} answer rows from {len(sources)} files")
 
 
