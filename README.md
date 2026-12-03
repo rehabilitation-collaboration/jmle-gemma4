@@ -13,14 +13,14 @@ On December 3, 2026, this repository was updated together with a corrected versi
 
 - The original title, abstract and README stated that the model "Passes" the JMLE and gave counts of examinations "passed". Those counts applied accuracy thresholds of 80% for mandatory and 70% for general questions. These thresholds are not the official criteria: the official criteria count points, with three points for each clinical question of the mandatory section, and also limit the number of prohibited choices selected. Prohibited choices were not evaluated in this study. The corrected version reports accuracy and lists the model's reference points next to the official passing scores without judging whether the criteria were met.
 - The original version attributed those thresholds to Kasai et al. (IgakuQA). Kasai et al. stated them as 80% and 70% of the points, in which each clinical question of the mandatory section carries three points, together with a limit on prohibited choices; the original version applied them to the proportion of correct answers. Kasai et al. also included image questions by giving the model their text only, as this study did, whereas the original version stated that they had excluded them.
-- Several descriptions of the methods did not match the code. The per-question timeout was 120 seconds for raw and v3 and 300 seconds for SC3. A three-way split of the SC3 samples was resolved by the highest confidence, and by the earliest sample when the confidences were equal. The quantization comparison used Q4_K_M, so not every experiment used BF16. The 117th and 118th examinations came from KokushiMD-10, not from IgakuQA119.
+- Several descriptions of the methods did not match the code. The per-question timeout was 120 seconds for raw and v3 and 300 seconds for SC3. A three-way split of the SC3 samples was resolved by the highest confidence, and by the earliest sample when the confidences were equal. The quantization comparison used Q4_K_M, so not every experiment used BF16. The raw condition was described as having no task-specific prompt; its system message also assigned the role of an assistant that solves JMLE questions. The 117th and 118th examinations came from KokushiMD-10, not from IgakuQA119.
 - For the 119th examination with the v3 prompt, the corrected version uses the run made together with the other examinations and reports the earlier run, used in the original version, alongside it.
 - Every result of the corrected version (accuracy, points, counts, statistics and figures) is computed from three data tables by the scripts in `scripts/`; the settings come from the run scripts in `runs/` and the records in `data/answer_sources.csv`. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
 - Files of the original release that the corrected version replaces were removed: `manuscript.md`, `figures/`, `results/`, `scripts/compute_statistics.py` and `scripts/generate_pdf.py`.
 
 ## Summary
 
-Gemma 4 E4B-IT (8 billion total parameters) was evaluated on the questions of eight JMLE administrations (112th–119th, 2018–2025) without fine-tuning, retrieval augmentation or external knowledge bases, under three conditions: no task-specific prompt (raw), a clinical reasoning prompt (v3), and the v3 prompt with self-consistency over three samples (SC3). The model answered most questions correctly. Self-consistency gave a small gain over the clinical reasoning prompt, whereas the prompt itself did not consistently improve accuracy over no prompt. Prohibited choices were not evaluated, so whether the model met the official criteria in any examination cannot be determined. The numbers are in `manuscript.pdf` and in `output/`.
+Gemma 4 E4B-IT (8 billion total parameters) was evaluated on the questions of eight JMLE administrations (112th–119th, 2018–2025) without fine-tuning, retrieval augmentation or external knowledge bases, under three conditions: the base prompt only, without clinical reasoning instructions (raw), a clinical reasoning prompt (v3), and the v3 prompt with self-consistency over three samples (SC3). The model answered most questions correctly. Self-consistency gave a small gain over the clinical reasoning prompt, whereas the prompt itself did not consistently improve accuracy over the base prompt alone. Prohibited choices were not evaluated, so whether the model met the official criteria in any examination cannot be determined. The numbers are in `manuscript.pdf` and in `output/`.
 
 ## Reproducing the Numbers and Figures
 
@@ -64,7 +64,7 @@ ollama create gemma4-16k-bf16 -f Modelfile
 
 pip install openai tqdm anthropic python-dotenv matplotlib pandas seaborn
 
-# Raw (no task-specific prompt)
+# Raw (base prompt only)
 python -m src.main <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
   --exp <experiment_name> --temperature 0 --seed 42 --timeout 120
 
