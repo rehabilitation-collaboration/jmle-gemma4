@@ -111,6 +111,12 @@ class KnownCounts(unittest.TestCase):
                     got = (BASELINE[f"official.{r['exam']}.{part}.pass"], BASELINE[f"official.{r['exam']}.{part}.max"])
                     self.assertEqual(got, (int(r[f"{part}_pass"]), int(r[f"{part}_max"])), (r["exam"], part))
 
+    def test_each_condition_effect_is_the_later_condition_minus_the_earlier(self):
+        for new, base in (("sc3", "v3"), ("v3", "raw")):
+            for e in range(112, 120):
+                want = BASELINE[f"acc.{new}.{e}.general.pct"] - BASELINE[f"acc.{base}.{e}.general.pct"]
+                self.assertEqual(BASELINE[f"{new}_vs_{base}.{e}.general.delta_pp"], want, (new, base, e))
+
     def test_the_accuracy_summary_spans_the_eight_examinations(self):
         for series in ("raw", "v3", "sc3"):
             for part in ("required", "general"):

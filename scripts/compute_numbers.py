@@ -137,16 +137,16 @@ def mcnemar_tests(scored: dict, table: dict, out: dict):
     out["mcnemar.bonferroni_alpha"] = ALPHA / len(EXAMS)
 
 
-def sc3_effect(out: dict):
-    """SC3 against v3 per exam (percentage points), from the unrounded accuracies"""
+def condition_effect(out: dict, base: str, new: str):
+    """`new` against `base` per exam (percentage points), from the unrounded accuracies"""
     deltas = {part: [] for part in PARTS + ("total",)}
     for exam in EXAMS:
         for part in deltas:
-            d = out[f"acc.sc3.{exam}.{part}.pct"] - out[f"acc.v3.{exam}.{part}.pct"]
-            out[f"sc3_vs_v3.{exam}.{part}.delta_pp"] = d
+            d = out[f"acc.{new}.{exam}.{part}.pct"] - out[f"acc.{base}.{exam}.{part}.pct"]
+            out[f"{new}_vs_{base}.{exam}.{part}.delta_pp"] = d
             deltas[part].append(d)
     for part, values in deltas.items():
-        key = f"sc3_vs_v3.{part}"
+        key = f"{new}_vs_{base}.{part}"
         out[f"{key}.mean_pp"] = statistics.fmean(values)
         out[f"{key}.sd_population_pp"], out[f"{key}.sd_sample_pp"] = statistics.pstdev(values), statistics.stdev(values)
         out[f"{key}.years_improved"] = sum(d > 0 for d in values)
@@ -164,7 +164,8 @@ def compute(data_dir: Path) -> dict:
     reference_points(scored, table, thresholds, out)
     study_criterion(out)
     mcnemar_tests(scored, table, out)
-    sc3_effect(out)
+    condition_effect(out, "v3", "sc3")
+    condition_effect(out, "raw", "v3")
     analyses.run_all(scored, answers, table, out)
     return out
 
