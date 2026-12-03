@@ -83,6 +83,13 @@ class StopsWithReason(unittest.TestCase):
         self.assert_stops("scoring_table.csv", change, "maximum")
 
 
+    def test_an_sc3_sample_missing(self):
+        def change(rows):
+            next(r for r in rows if r["condition"] == "sc3" and r["primary"] == "true")["sample_3"] = ""
+            return rows
+        self.assert_stops("model_answers.csv", change, "numbers of samples")
+
+
 class RowOrder(unittest.TestCase):
     def test_shuffled_rows_give_the_same_numbers(self):
         with DataCopy() as d:

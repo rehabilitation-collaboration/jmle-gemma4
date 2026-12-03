@@ -4,7 +4,7 @@ Called by compute_numbers.py with the graded answers; each function adds name ->
 """
 import statistics
 
-from inputs import EXAMS, MAIN_SERIES, PARTS
+from inputs import EXAMS, MAIN_SERIES, PARTS, InputError
 from scoring import choice_form
 
 HIGH_CONFIDENCE = 0.9  # the paper's split of the model's self-reported confidence
@@ -62,6 +62,10 @@ def three_way_splits(answers: dict, out: dict):
     rows = answers["sc3"].values()
     out["sc3.three_way_splits"] = sum(len({choice_form(s) for s in a["samples"]}) == 3 for a in rows)
     out["sc3.questions"] = len(rows)
+    counts = {sum(bool(s) for s in a["samples"]) for a in rows}
+    if len(counts) != 1:
+        raise InputError(f"answers: sc3 rows have different numbers of samples {sorted(counts)}")
+    out["sc3.samples_per_question"] = counts.pop()
 
 
 def images(answers: dict, table: dict, out: dict):
