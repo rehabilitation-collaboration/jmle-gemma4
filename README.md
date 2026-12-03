@@ -15,7 +15,7 @@ On December 3, 2026, this repository was updated together with a corrected versi
 - The original version attributed those thresholds to Kasai et al. (IgakuQA). Kasai et al. stated them as 80% and 70% of the points, in which each clinical question of the mandatory section carries three points, together with a limit on prohibited choices; the original version applied them to the proportion of correct answers. Kasai et al. also included image questions by giving the model their text only, as this study did, whereas the original version stated that they had excluded them.
 - Several descriptions of the methods did not match the code. The per-question timeout was 120 seconds for raw and v3 and 300 seconds for SC3. A three-way split of the SC3 samples was resolved by the highest confidence, and by the earliest sample when the confidences were equal. The quantization comparison used Q4_K_M, so not every experiment used BF16. The raw condition was described as having no task-specific prompt; its system message also assigned the role of an assistant that solves JMLE questions. The 117th and 118th examinations came from KokushiMD-10, not from IgakuQA119.
 - For the 119th examination with the v3 prompt, the corrected version uses the run made together with the other examinations and reports the earlier run, used in the original version, alongside it.
-- Every result of the corrected version (accuracy, points, counts, statistics and figures) is computed from three data tables by the scripts in `scripts/`; the settings come from the run scripts in `runs/` and the records in `data/answer_sources.csv`. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
+- Every result of the corrected version (accuracy, points, counts, statistics and figures) is computed from three data tables by the scripts in `scripts/`; the settings come from the run scripts in `runs/` and the records in `data/answer_sources.csv`, and the paper names those that come from the author's notes instead. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
 - Files of the original release that the corrected version replaces were removed: `manuscript.md`, `figures/`, `results/`, `scripts/compute_statistics.py` and `scripts/generate_pdf.py`.
 
 ## Summary
@@ -56,7 +56,7 @@ The answers were produced with the code in `src/` and the model served through [
 - `run_sc3_instance1.sh` and `run_sc3_instance2.sh` ran SC3, and `run_vision_sc3_119.sh` ran the image input pilot on the 119th examination.
 - No script was kept for the earlier run of the 119th examination with v3 or for the Q4_K_M runs. The model name and the times of the first and last answers of every run are in `data/answer_sources.csv`.
 
-The scripts call `main.py` at the top of the solver's folder. In this repository the same code is in `src/` and runs from the repository root as `python -m src.main`:
+The scripts call `main.py` at the top of the solver's folder, and their paths are those of the machines of the runs. In this repository the solver's code is in `src/` and runs from the repository root as `python -m src.main`:
 
 ```bash
 # Create the Ollama model with a 16k context (BF16)
