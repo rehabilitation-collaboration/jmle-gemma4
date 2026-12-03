@@ -104,6 +104,13 @@ class KnownCounts(unittest.TestCase):
         self.assertEqual(BASELINE["precision.119.v3_runs.different_answers"], 36)
         self.assertEqual(BASELINE["precision.119.v3_runs.n"], 400)
 
+    def test_the_official_passing_scores_are_the_threshold_table(self):
+        with (REPO / "data" / "official_thresholds.csv").open(encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                for part in ("required", "general"):
+                    got = (BASELINE[f"official.{r['exam']}.{part}.pass"], BASELINE[f"official.{r['exam']}.{part}.max"])
+                    self.assertEqual(got, (int(r[f"{part}_pass"]), int(r[f"{part}_max"])), (r["exam"], part))
+
     def test_the_accuracy_summary_spans_the_eight_examinations(self):
         for series in ("raw", "v3", "sc3"):
             for part in ("required", "general"):

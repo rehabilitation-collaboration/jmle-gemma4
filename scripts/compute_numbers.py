@@ -59,6 +59,9 @@ def accuracy(scored: dict, table: dict, out: dict):
 
 
 def reference_points(scored: dict, table: dict, thresholds: dict, out: dict):
+    for exam, t in thresholds.items():  # the official passing scores, written next to the reference points
+        for part in PARTS:
+            out[f"official.{exam}.{part}.pass"], out[f"official.{exam}.{part}.max"] = t[f"{part}_pass"], t[f"{part}_max"]
     for name, res in scored.items():
         if name == IMAGE_ONLY_SERIES:
             continue
