@@ -18,7 +18,7 @@ EXAMS = range(112, 120)
 SERIES = (("raw", "Raw"), ("v3", "v3 Prompt"), ("sc3", "SC3"))
 PARTS = (("required", "Mandatory Questions"), ("general", "General Questions"))
 PRECISION_119 = (("v3", "BF16 (main run)"), ("v3_quant_test", "BF16 (run used in the original version)"),
-                 ("q4km_cuda_aws_run1", "Q4_K_M (CUDA)"), ("q4km_mps", "Q4_K_M (Apple MPS)"))
+                 ("q4km_cuda_aws_run1", "Q4_K_M (CUDA)"), ("q4km_mps", "Q4_K_M (Apple, Metal)"))
 COLORS = {"required": ("#9ecae1", "#4292c6", "#084594"), "general": ("#a1d99b", "#41ab5d", "#005a32")}
 NAMES = ("figure1_accuracy_by_year.png", "figure2_sc3_minus_v3.png", "figure3_precision_119th.png")
 STYLE = {"font.size": 10, "figure.dpi": 150, "savefig.dpi": 300, "savefig.bbox": "tight"}
