@@ -98,6 +98,20 @@ class RowOrder(unittest.TestCase):
             self.assertEqual(compute(d.dir), BASELINE)
 
 
+class KnownCounts(unittest.TestCase):
+    def test_the_two_119th_v3_runs_differ_in_36_answers(self):
+        """36 was counted separately from the original answer files (correction record 08, 2026-12-03)"""
+        self.assertEqual(BASELINE["precision.119.v3_runs.different_answers"], 36)
+        self.assertEqual(BASELINE["precision.119.v3_runs.n"], 400)
+
+    def test_the_accuracy_summary_spans_the_eight_examinations(self):
+        for series in ("raw", "v3", "sc3"):
+            for part in ("required", "general"):
+                pcts = [BASELINE[f"acc.{series}.{e}.{part}.pct"] for e in range(112, 120)]
+                self.assertEqual(BASELINE[f"acc_summary.{series}.{part}.min_pct"], min(pcts))
+                self.assertEqual(BASELINE[f"acc_summary.{series}.{part}.max_pct"], max(pcts))
+
+
 class OfficialTreatments(unittest.TestCase):
     def changed(self, condition: str, question_id: str, answer: str) -> dict:
         with DataCopy() as d:

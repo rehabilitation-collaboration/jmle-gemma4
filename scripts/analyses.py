@@ -114,6 +114,9 @@ def precision(answers: dict, out: dict):
         for part in PARTS:
             out[f"precision.119.{bf16}_minus_{CUDA_RUNS[0]}.{part}.delta_pp"] = (
                 out[f"acc.{bf16}.119.{part}.pct"] - out[f"acc.{CUDA_RUNS[0]}.119.{part}.pct"])
+    other = answers["v3_quant_test"]  # the 119th v3 run used in the original version
+    out["precision.119.v3_runs.different_answers"] = sum(answers["v3"][q]["answer"] != other[q]["answer"] for q in other)
+    out["precision.119.v3_runs.n"] = len(other)
 
 
 def stated_in_text(out: dict):
@@ -131,6 +134,11 @@ def stated_in_text(out: dict):
     out["sc3_required_wrong.exams_other_than_118.max"] = max(wrong)
     for k in ("wrong_in_all_three", "high_conf"):
         out[f"sc3_required_wrong.118.{k}_pct"] = 100 * out[f"sc3_required_wrong.118.{k}"] / out["sc3_required_wrong.118.count"]
+    for series in MAIN_SERIES:
+        for part in PARTS:
+            pcts = [out[f"acc.{series}.{e}.{part}.pct"] for e in EXAMS]
+            key = f"acc_summary.{series}.{part}"
+            out[f"{key}.min_pct"], out[f"{key}.max_pct"], out[f"{key}.mean_pct"] = min(pcts), max(pcts), statistics.mean(pcts)
     v = "vision.119"
     out[f"{v}.text_pct"] = 100 * out[f"{v}.text_correct"] / out[f"{v}.n"]
     out[f"{v}.vision_pct"] = 100 * out[f"{v}.vision_correct"] / out[f"{v}.n"]
