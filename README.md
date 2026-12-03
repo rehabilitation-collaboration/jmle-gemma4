@@ -9,13 +9,13 @@ The paper is [`manuscript.pdf`](manuscript.pdf).
 
 ## Correction Notice
 
-On December 3, 2026, this repository was updated together with a corrected version of the paper, which was first posted on SSRN on May 4, 2026. The original release is preserved under the tag `v1.0-as-posted`. The Correction Notice of `manuscript.pdf` lists every change; the main ones are below.
+On December 3, 2026, this repository was updated together with a corrected version of the paper, which was first posted on SSRN on May 4, 2026. The original release is preserved under the tag `v1.0-as-posted`. The Correction Notice of `manuscript.pdf` describes the changes; the main ones are below.
 
-- The original title, abstract and README stated that the model "Passes" the JMLE and gave counts of examinations "passed". Those counts applied accuracy thresholds of 80% for mandatory and 70% for general questions, which are not the official criteria: the official criteria count points, with three points for each clinical question of the mandatory section, and also limit the number of prohibited choices selected. Prohibited choices were not evaluated in this study. The corrected version reports accuracy and lists the model's reference points next to the official passing scores without judging whether the criteria were met.
+- The original title, abstract and README stated that the model "Passes" the JMLE and gave counts of examinations "passed". Those counts applied accuracy thresholds of 80% for mandatory and 70% for general questions. These thresholds are not the official criteria: the official criteria count points, with three points for each clinical question of the mandatory section, and also limit the number of prohibited choices selected. Prohibited choices were not evaluated in this study. The corrected version reports accuracy and lists the model's reference points next to the official passing scores without judging whether the criteria were met.
 - The original version attributed those thresholds to Kasai et al. (IgakuQA) and stated that Kasai et al. had excluded image questions. Kasai et al. used the official point allocation and included image questions by giving the model their text only, as this study did.
 - Several descriptions of the methods did not match the code. The per-question timeout was 120 seconds for raw and v3 and 300 seconds for SC3. A three-way split of the SC3 samples was resolved by the highest confidence. The quantization comparison used Q4_K_M, so not every experiment used BF16. The 117th and 118th examinations came from KokushiMD-10, not from IgakuQA119.
 - For the 119th examination with the v3 prompt, the corrected version uses the run made together with the other examinations and reports the earlier run, used in the original version, alongside it.
-- Every number of the corrected version is computed from three data tables by the scripts in `scripts/`. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
+- Every result of the corrected version (accuracy, points, counts, statistics and figures) is computed from three data tables by the scripts in `scripts/`; the settings come from the run scripts in `runs/` and the records in `data/answer_sources.csv`. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
 - Files of the original release that the corrected version replaces were removed: `manuscript.md`, `figures/`, `results/`, `scripts/compute_statistics.py` and `scripts/generate_pdf.py`.
 
 ## Summary
@@ -38,9 +38,10 @@ python3 -m unittest discover -s tests
 |------|----------|
 | `data/scoring_table.csv` | One row per question: section, points, official answer key, treatment (normal, excluded from scoring, several accepted answers, scored only for examinees who answered correctly, dataset text differing from the booklet) and its source |
 | `data/model_answers.csv` | The model's answer to each question for each condition and run (no question text) |
-| `data/answer_sources.csv` | The original answer files behind `model_answers.csv`, with their SHA-256 |
+| `data/answer_sources.csv` | The original answer files behind `model_answers.csv`, with their SHA-256, the model name and the first and last answer time recorded in each |
+| `data/prompt_trials.csv` | The same record for the answer files of the first and second prompt versions, tried on the 119th examination before v3 (not used for any number) |
 | `data/official_thresholds.csv` | The official passing scores and maximum points of each examination |
-| `output/numbers.json` | Every number of the paper, by name |
+| `output/numbers.json` | Every computed number of the paper by name, with a few more (such as counts under the original version's thresholds) |
 | `output/accuracy.csv` | Accuracy per examination, condition and section |
 | `output/reference_points.csv` | The model's reference points next to the official passing scores (no judgement) |
 
@@ -48,40 +49,37 @@ python3 -m unittest discover -s tests
 
 ## Running the Experiments
 
-The answers were produced with the code in `src/` and the model served through [Ollama](https://ollama.com/). The main experiments ran on AWS g6e.xlarge instances (NVIDIA L40S, 48 GB); the quantization comparison is described in `manuscript.pdf`.
+The answers were produced with the code in `src/` and the model served through [Ollama](https://ollama.com/). The scripts kept from the runs are in `runs/`:
+
+- `launch_bf16_2instances.sh` started two AWS g6e.xlarge instances (NVIDIA L40S, 48 GB) from the Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 22.04).
+- `userdata_instance1.sh` and `userdata_instance2.sh` created the BF16 model with a 16k context and ran raw and v3 on the 112th–115th and 116th–119th examinations.
+- `run_sc3_instance1.sh` and `run_sc3_instance2.sh` ran SC3, and `run_vision_sc3_119.sh` ran the image input pilot on the 119th examination.
+- No script was kept for the earlier run of the 119th examination with v3 or for the Q4_K_M runs. The model name and the answer times of every run are in `data/answer_sources.csv`.
+
+The scripts call `main.py` at the top of the solver's folder. In this repository the same code is in `src/` and runs from the repository root as `python -m src.main`:
 
 ```bash
 # Create the Ollama model with a 16k context (BF16)
 ollama create gemma4-16k-bf16 -f Modelfile
 
 pip install openai tqdm anthropic python-dotenv matplotlib pandas seaborn
-cd src
-```
 
-Raw (no task-specific prompt):
-
-```bash
-python main.py <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
+# Raw (no task-specific prompt)
+python -m src.main <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
   --exp <experiment_name> --temperature 0 --seed 42 --timeout 120
-```
 
-v3 prompt:
-
-```bash
-python main.py <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
+# v3 prompt
+python -m src.main <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
   --exp <experiment_name> --temperature 0 --seed 42 --timeout 120 \
-  --prompt_file ../prompts/v3_principles.md
-```
+  --prompt_file prompts/v3_principles.md
 
-SC3 (self-consistency, three samples):
-
-```bash
-python main.py <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
+# SC3 (self-consistency, three samples); the image input pilot adds --supports_vision true
+python -m src.main <questions.json> --model_name "ollama-gemma4-16k-bf16:latest" \
   --exp <experiment_name> --temperature 0.3 --seed 42 --n_samples 3 --timeout 300 \
-  --prompt_file ../prompts/v3_principles.md
+  --prompt_file prompts/v3_principles.md
 ```
 
-`src/grade_answers.py` is the grading used for the original version. The corrected version is scored by `scripts/scoring.py` against `data/scoring_table.csv`.
+`prompts/v1_principles.md` and `prompts/v2_principles.md` are the first and second versions of the prompt, tried on the 119th examination before v3 (`data/prompt_trials.csv`). `src/grade_answers.py` is the grading used for the original version. The corrected version is scored by `scripts/scoring.py` against `data/scoring_table.csv`.
 
 ## Evaluation Data
 
@@ -98,11 +96,14 @@ The answer keys, scoring treatments and passing scores come from the Ministry of
 ├── manuscript.pdf         # The corrected paper
 ├── Modelfile              # Ollama model configuration
 ├── prompts/
-│   └── v3_principles.md   # Clinical reasoning prompt (Japanese)
+│   ├── v1_principles.md   # First version of the prompt (Japanese)
+│   ├── v2_principles.md   # Second version
+│   └── v3_principles.md   # Clinical reasoning prompt of the paper (Japanese)
 ├── data/                  # Scoring table, model answers, official passing scores
 ├── scripts/               # Scoring, computation of the numbers, figures
 ├── tests/                 # Tests of the scoring, the numbers and the figures
 ├── output/                # Computed numbers and tables (figures are drawn here)
+├── runs/                  # Scripts kept from the runs
 └── src/                   # Code that ran the experiments
 ```
 
