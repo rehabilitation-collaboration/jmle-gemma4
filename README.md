@@ -82,6 +82,8 @@ python -m src.main <questions.json> --model_name "ollama-gemma4-16k-bf16:latest"
 
 `prompts/v1_principles.md` and `prompts/v2_principles.md` are the first and second versions of the prompt, tried on the 119th examination before v3 (`data/prompt_trials.csv`). `src/grade_answers.py` is the grading used for the original version. The corrected version is scored by `scripts/scoring.py` against `data/scoring_table.csv`.
 
+For the image input pilot, the solver looks for the images of each question as `images/<question number>.png` or `.jpg`, or with `-<n>` before the extension, in the folder it runs from. The images are not included in this repository, and the public IgakuQA119 does not include those of 119C15 and 119C22. When no image file is found, the solver prints a warning and sends the question as text only, without an error.
+
 ## Evaluation Data
 
 The question texts are not included. The solver reads one JSON file per examination block in the format that `src/main.py` reads; those files are not included either. The questions come from:
