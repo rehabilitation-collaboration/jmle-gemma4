@@ -110,7 +110,7 @@ The answer keys, scoring treatments and passing scores come from the Ministry of
 
 ## License
 
-MIT (`LICENSE`). The code in `src/` was adapted, with changes, from [IgakuQA119](https://github.com/naoto-iwase/IgakuQA119), Copyright 2025 Naoto Iwase, which was distributed under the Apache License 2.0 at the version used; that license is in `LICENSE-IgakuQA119`.
+MIT (`LICENSE`). The code in `src/` was adapted, with changes, from [IgakuQA119](https://github.com/naoto-iwase/IgakuQA119), Copyright 2025 Naoto Iwase. The copy of IgakuQA119 used for this study carried the Apache License 2.0, which is in `LICENSE-IgakuQA119`; IgakuQA119 is now distributed under the MIT License.
 
 ## Citation
 
