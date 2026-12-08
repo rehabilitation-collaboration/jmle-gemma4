@@ -1,3 +1,5 @@
+# Changed for the JMLE-Gemma4 study (2026) from IgakuQA119 (https://github.com/naoto-iwase/IgakuQA119),
+# Copyright 2025 Naoto Iwase, licensed under the Apache License 2.0 (see LICENSE-IgakuQA119).
 import json
 import os
 import re

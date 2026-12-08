@@ -17,7 +17,7 @@ On December 8, 2026, this repository was updated together with a corrected versi
 - For the 119th examination with the v3 prompt, the corrected version uses the run made together with the other examinations and reports the earlier run, used in the original version, alongside it.
 - Every result of the corrected version (accuracy, points, counts, statistics and figures) is computed from three data tables by the scripts in `scripts/`; the settings come from the run scripts in `runs/` and the records in `data/answer_sources.csv`, and the paper names those that come from the author's notes instead. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
 - Files of the original release that the corrected version replaces were removed: `manuscript.md`, `figures/`, `results/`, `scripts/compute_statistics.py` and `scripts/generate_pdf.py`.
-- The original release did not carry the license notice of IgakuQA119, from which the code in `src/` was adapted; it was added as `LICENSE-IgakuQA119`.
+- The original release did not carry the license notice of IgakuQA119, from which the code in `src/` was adapted; it was added as `LICENSE-IgakuQA119`, and the files changed from IgakuQA119 now say so in their first lines (comments only; the code is unchanged).
 
 ## Summary
 
@@ -110,7 +110,7 @@ The answer keys, scoring treatments and passing scores come from the Ministry of
 
 ## License
 
-MIT (`LICENSE`). The code in `src/` was adapted, with changes, from [IgakuQA119](https://github.com/naoto-iwase/IgakuQA119), Copyright 2025 Naoto Iwase. The copy of IgakuQA119 used for this study carried the Apache License 2.0, which is in `LICENSE-IgakuQA119`; IgakuQA119 is now distributed under the MIT License.
+MIT (`LICENSE`). The code in `src/` was adapted, with changes, from [IgakuQA119](https://github.com/naoto-iwase/IgakuQA119), Copyright 2025 Naoto Iwase, except `knn_retriever.py` and `rag_retriever.py`, which were not in the copy of IgakuQA119 used. The four files changed from IgakuQA119 (`main.py`, `grading_logic.py`, `llm_solver.py` and `process_llm_output.py`) say so in their first lines. The copy of IgakuQA119 used for this study carried the Apache License 2.0, which is in `LICENSE-IgakuQA119`; IgakuQA119 is now distributed under the MIT License.
 
 ## Citation
 
