@@ -91,7 +91,7 @@ The question texts are not included. The solver reads one JSON file per examinat
 - [KokushiMD-10](https://huggingface.co/datasets/humanalysis-square/KokushiMD-10) (117th–118th)
 - [IgakuQA119](https://github.com/naoto-iwase/IgakuQA119) (119th)
 
-The answer keys, scoring treatments and passing scores come from the Ministry of Health, Labour and Welfare (https://www.mhlw.go.jp/).
+The answer keys, scoring treatments and passing scores come from the Ministry of Health, Labour and Welfare (https://www.mhlw.go.jp/), used under its Public Data License (PDL1.0). The page of each value is in the `key_source`, `points_source` and `source` columns. The author compiled and edited these tables from those pages; they were not made by the ministry.
 
 ## Repository Structure
 
