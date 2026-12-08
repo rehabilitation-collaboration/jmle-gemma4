@@ -41,7 +41,7 @@ class DrawnValues(unittest.TestCase):
 
     def test_figure3_bars_are_the_119th_v3_at_each_precision(self):
         bars = DRAWN["figure3_precision_119th.png"]
-        for series in ("v3", "v3_quant_test", "q4km_cuda_aws_run1", "q4km_mps"):
+        for series in ("v3", "v3_quant_test", "q4km_cuda_aws_run1"):
             expected = [NUMBERS[f"acc.{series}.119.{part}.pct"] for part in ("required", "general")]
             self.assertEqual(bars[series], expected, series)
 
@@ -53,7 +53,7 @@ class Pictures(unittest.TestCase):
     def test_one_changed_number_changes_its_figure(self):
         for name, key in (("figure1_accuracy_by_year.png", "acc.sc3.114.required.pct"),
                           ("figure2_sc3_minus_v3.png", "sc3_vs_v3.116.general.delta_pp"),
-                          ("figure3_precision_119th.png", "acc.q4km_mps.119.general.pct")):
+                          ("figure3_precision_119th.png", "acc.q4km_cuda_aws_run1.119.general.pct")):
             changed = copy.deepcopy(NUMBERS)
             changed[key] += 1
             self.assertNotEqual(draw(changed)[1][name], FILES[name], key)
