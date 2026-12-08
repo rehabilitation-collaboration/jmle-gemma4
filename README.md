@@ -17,6 +17,7 @@ On December 3, 2026, this repository was updated together with a corrected versi
 - For the 119th examination with the v3 prompt, the corrected version uses the run made together with the other examinations and reports the earlier run, used in the original version, alongside it.
 - Every result of the corrected version (accuracy, points, counts, statistics and figures) is computed from three data tables by the scripts in `scripts/`; the settings come from the run scripts in `runs/` and the records in `data/answer_sources.csv`, and the paper names those that come from the author's notes instead. Questions that the Ministry of Health, Labour and Welfare removed from scoring are excluded, numerical answers are scored by their answer boxes, and the figures are drawn from the computed numbers instead of hand-entered values.
 - Files of the original release that the corrected version replaces were removed: `manuscript.md`, `figures/`, `results/`, `scripts/compute_statistics.py` and `scripts/generate_pdf.py`.
+- The original release did not carry the license notice of IgakuQA119, from which the code in `src/` was adapted; it was added as `LICENSE-IgakuQA119`.
 
 ## Summary
 
@@ -109,7 +110,7 @@ The answer keys, scoring treatments and passing scores come from the Ministry of
 
 ## License
 
-MIT
+MIT (`LICENSE`). The code in `src/` was adapted, with changes, from [IgakuQA119](https://github.com/naoto-iwase/IgakuQA119), Copyright 2025 Naoto Iwase, which was distributed under the Apache License 2.0 at the version used; that license is in `LICENSE-IgakuQA119`.
 
 ## Citation
 
