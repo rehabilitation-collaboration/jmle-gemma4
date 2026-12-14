@@ -22,7 +22,7 @@ On December 9, 2026, this repository was updated together with a corrected versi
 
 ## Summary
 
-Gemma 4 E4B-IT (8 billion total parameters) was evaluated on the questions of eight JMLE administrations (112th–119th, 2018–2025) without fine-tuning, retrieval augmentation or external knowledge bases, under three conditions: the base prompt only, without clinical reasoning instructions (raw), a clinical reasoning prompt (v3), and the v3 prompt with self-consistency over three samples (SC3). The model answered most questions correctly. Self-consistency gave a small gain over the clinical reasoning prompt, whereas the prompt itself did not consistently improve accuracy over the base prompt alone. Prohibited choices were not evaluated, so whether the model met the official criteria in any examination cannot be determined. The numbers are in `manuscript.pdf` and in `output/`.
+Gemma 4 E4B-IT (8 billion total parameters) was evaluated on the questions of eight JMLE administrations (112th–119th, 2018–2025) without fine-tuning, retrieval augmentation or external knowledge bases, under three conditions: the base prompt only, without clinical reasoning instructions (raw), a clinical reasoning prompt (v3), and the v3 prompt with self-consistency over three samples (SC3). The model answered most questions correctly. Self-consistency gave a small gain over the clinical reasoning prompt, whereas the prompt itself did not consistently improve accuracy over the base prompt alone. Prohibited choices were not evaluated and the questions are dataset versions of the examinations, so whether the model met the official criteria in any examination cannot be determined. The numbers are in `manuscript.pdf` and in `output/`.
 
 ## Reproducing the Numbers and Figures
 
